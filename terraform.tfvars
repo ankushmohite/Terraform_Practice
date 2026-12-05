@@ -1,0 +1,5 @@
+aws_region       = "ap-south-1"
+instance_type    = "t3.micro"
+ami_id           = "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+key_name         = "my-ec2-key"
+allowed_ssh_cidr = "0.0.0.0/0"
