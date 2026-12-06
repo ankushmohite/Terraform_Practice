@@ -1,39 +1,81 @@
+# --------------------------------
+# Default VPC
+# --------------------------------
 
-resource "aws_security_group" "ec2_sg" {
-  name        = "terraform-ec2-sg"
-  description = "Allow SSH access to EC2"
-
-  ingress {
-    description = "SSH from my IP only"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [var.allowed_ssh_cidr]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
+resource "aws_default_vpc" "default" {
   tags = {
-    Name = "terraform-ec2-sg"
+    Name = "Default VPC"
   }
 }
 
-resource "aws_instance" "web" {
+
+# --------------------------------
+# Security Group
+# --------------------------------
+
+resource "aws_security_group" "allow_tls" {
+  name        = "allow_tls"
+  description = "Allow SSH and HTTP traffic"
+  vpc_id      = aws_default_vpc.default.id
+}
+
+
+# --------------------------------
+# SSH Inbound Rule - Port 22
+# --------------------------------
+
+resource "aws_vpc_security_group_ingress_rule" "allow_ssh_ipv4" {
+  security_group_id = aws_security_group.allow_tls.id
+  cidr_ipv4         = var.ssh_cidr
+  from_port         = 22
+  ip_protocol       = "tcp"
+  to_port           = 22
+}
+
+
+# --------------------------------
+# HTTP Inbound Rule - Port 80
+# --------------------------------
+
+resource "aws_vpc_security_group_ingress_rule" "allow_http_ipv4" {
+  security_group_id = aws_security_group.allow_tls.id
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  ip_protocol       = "tcp"
+  to_port           = 80
+}
+
+
+# --------------------------------
+# Outbound Rule - Allow All Traffic
+# --------------------------------
+
+resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv4" {
+  security_group_id = aws_security_group.allow_tls.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+
+# --------------------------------
+# EC2 Instance
+# --------------------------------
+
+resource "aws_instance" "my_ec2" {
   ami                         = var.ami_id
   instance_type               = var.instance_type
-  key_name                    = var.key_name
-  vpc_security_group_ids      = [aws_security_group.ec2_sg.id]
+
+  # AWS-generated Key Pair
+  key_name = var.key_name
+
+  # Attach Security Group
+  vpc_security_group_ids = [
+    aws_security_group.allow_tls.id
+  ]
+
   associate_public_ip_address = true
 
   tags = {
-    Name        = "terraform-ec2"
-    Environment = "Dev"
-    ManagedBy   = "Terraform"
+    Name = "ec2-terra"
   }
 }
-
