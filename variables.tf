@@ -1,4 +1,3 @@
-
 variable "aws_region" {
   description = "AWS region"
   type        = string
@@ -12,16 +11,16 @@ variable "instance_type" {
 }
 
 variable "ami_id" {
-  description = "AMI ID for the selected AWS region"
+  description = "Ubuntu AMI ID"
   type        = string
 }
 
 variable "key_name" {
-  description = "Existing EC2 key pair name"
+  description = "AWS EC2 Key Pair name"
   type        = string
 }
 
-variable "allowed_ssh_cidr" {
-  description = "Your public IP in CIDR notation"
+variable "ssh_cidr" {
+  description = "Your public IP address for SSH access"
   type        = string
 }
